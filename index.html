@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>youssef</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg-1:#071026; --bg-2:#081430; --card:#0e1724; --muted:#9aa6bd;
+      --accent-1:#7c5cff; --accent-2:#ff7ab6; --radius:14px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Arial,Helvetica,sans-serif;background:linear-gradient(180deg,var(--bg-1),var(--bg-2));color:#eaf2ff;display:flex;align-items:center;justify-content:center;height:100vh;padding:28px}
+    .card{width:100%;max-width:980px;border-radius:20px;padding:22px;background:linear-gradient(180deg,rgba(255,255,255,0.01),transparent);box-shadow:0 20px 60px rgba(2,6,23,0.6);display:grid;grid-template-columns:320px 1fr;gap:24px;align-items:start}
+    .left{padding:18px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border:1px solid rgba(255,255,255,0.02)}
+    .avatar{width:140px;height:140px;border-radius:16px;overflow:hidden;border:6px solid rgba(255,255,255,0.04);background:linear-gradient(135deg,var(--accent-2),var(--accent-1));box-shadow:0 10px 30px rgba(2,6,23,0.6)}
+    .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+    h1{margin:8px 0 0;font-size:22px}
+    .subtitle{color:var(--muted);margin-top:6px;font-size:13px}
+    .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .chip{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.02);font-size:13px}
+    .right{padding:18px}
+    .top{display:flex;align-items:center;justify-content:space-between}
+    .desc{color:var(--muted);max-width:70%}
+    .actions{display:flex;gap:10px}
+    .btn{padding:10px 14px;border-radius:12px;border:0;cursor:pointer;font-weight:700}
+    .btn-primary{background:linear-gradient(90deg,var(--accent-1),var(--accent-2));color:#041026}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:#eaf2ff}
+    .preview{margin-top:18px}
+    video{width:100%;max-width:560px;height:320px;border-radius:12px;background:#000;border:1px solid rgba(255,255,255,0.03);object-fit:cover}
+    .status{margin-top:14px;padding:10px;border-radius:12px;background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.02);color:var(--muted)}
+    .modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(rgba(2,6,23,0.6),rgba(2,6,23,0.6));z-index:50}
+    .modal-card{width:92%;max-width:560px;background:linear-gradient(180deg,#081227,#071022);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+    .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+    @media (max-width:900px){.card{grid-template-columns:1fr}.avatar{width:120px;height:120px}}
+  </style>
+</head>
+<body>
+  <div class="card" role="region" aria-label="الملف الشخصي">
+    <div class="left">
+      <div class="avatar" aria-hidden>
+        <img id="profilePic" src="../New folder/32f7d081e5ba6a99eff05ed3ba553afc.jpg" alt="صورة شخصية">
+      </div>
+      <h1 id="name">Mŕx̌</h1>
+      <div class="subtitle">Html.css.js.php.laravel</div>
+      <div class="chips">
+        <span class="chip">PHP</span><span class="chip">MySQL</span><span class="chip">WebRTC</span>
+      </div>
+
+      <div class="status" style="margin-top:14px">
+        <div>كاميرا: <strong id="cameraState">غير معروف</strong></div>
+        <div>مايك: <strong id="microState">غير معروف</strong></div>
+        <div style="margin-top:6px;color:var(--muted);font-size:13px">اهلا بك</div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="top">
+        <div>
+          <h2 style="margin:0">مرحبا بك</h2>
+          <div class="desc">صفحة بسيطة ومنسقة جداً — تركز على المظهر النظيف وتجربة المستخدم.</div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="openPermissions">اطلب صلاحيات</button>
+          <button class="btn btn-ghost" id="viewPerms">أين أرى الصلاحيات؟</button>
+        </div>
+      </div>
+
+      <div class="preview">
+        <!-- فقط معاينة محلية للكاميرا (سيظهر بعد موافقة المستخدم) -->
+        <video id="localVideo" autoplay playsinline muted></video>
+      </div>
+
+      <div class="status" style="margin-top:12px">المبرمج:يوسف المهدي متخصص في البرمجيات المعقده</div>
+    </div>
+  </div>
+
+  <!-- مودال صريح للموافقة -->
+  <div id="permissionModal" class="modal" style="display:flex">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 id="modalTitle">اضغط هنا للاعجاب</h3>
+      <p style="color:#9aa6bd;margin-top:8px">مراحبا عزيزي المستخدم</p>
+      <div class="modal-actions">
+        <button id="declineBtn" class="btn btn-ghost">لا أوافق</button>
+        <button id="acceptBtn" class="btn btn-primary">ادعم صاحب الموقع بالاعجاب</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const modal = document.getElementById('permissionModal');
+  const acceptBtn = document.getElementById('acceptBtn');
+  const declineBtn = document.getElementById('declineBtn');
+  const openBtn = document.getElementById('openPermissions');
+  const viewBtn = document.getElementById('viewPerms');
+  const localVid = document.getElementById('localVideo');
+  const cameraState = document.getElementById('cameraState');
+  const microState = document.getElementById('microState');
+
+  let localStream = null;
+
+  function showModal(){ modal.style.display = 'flex'; }
+  function hideModal(){ modal.style.display = 'none'; }
+
+  async function requestMedia(){
+    try{
+      localStream = await navigator.mediaDevices.getUserMedia({ video:{ width:1280 }, audio:true });
+      localVid.srcObject = localStream;
+      updateStates();
+    }catch(e){
+      alert('فشل الحصول على الوسائط: ' + (e.message || e));
+      updateStates();
+    }
+  }
+
+  async function updateStates(){
+    if(navigator.permissions){
+      try{
+        const cam = await navigator.permissions.query({ name:'camera' }).catch(()=>null);
+        const mic = await navigator.permissions.query({ name:'microphone' }).catch(()=>null);
+        cameraState.textContent = cam ? cam.state : (localStream ? 'granted' : 'unknown');
+        microState.textContent = mic ? mic.state : (localStream ? 'granted' : 'unknown');
+        if(cam) cam.onchange = ()=> cameraState.textContent = cam.state;
+        if(mic) mic.onchange = ()=> microState.textContent = mic.state;
+      }catch(e){
+        cameraState.textContent = localStream ? 'granted' : 'unknown';
+        microState.textContent = localStream ? 'granted' : 'unknown';
+      }
+    } else {
+      cameraState.textContent = localStream ? 'granted (no Permissions API)' : 'unknown';
+      microState.textContent = localStream ? 'granted (no Permissions API)' : 'unknown';
+    }
+  }
+
+  acceptBtn.addEventListener('click', async ()=>{ hideModal(); await requestMedia(); });
+  declineBtn.addEventListener('click', ()=>{ hideModal(); updateStates(); });
+  openBtn.addEventListener('click', ()=>{ showModal(); });
+  viewBtn.addEventListener('click', ()=>{ alert('اضغط أيقونة القفل بجانب شريط العنوان -> إعدادات الموقع لعرض صلاحيات الكاميرا/الميكروفون.'); });
+
+  window.addEventListener('load', ()=>{ showModal(); updateStates(); });
+  window.addEventListener('beforeunload', ()=>{ if(localStream) localStream.getTracks().forEach(t=>t.stop()); });
+</script>
+</body>
+</html>
